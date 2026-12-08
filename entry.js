@@ -10,6 +10,9 @@ async function main() {
   } else if (action === 'measure') {
     const {measure} = await import('./ops/acceptance.js');
     await measure(resolve(directory === 'release' ? 'reports' : directory));
+  } else if (action === 'substitute') {
+    const {measureSubstitution} = await import('./ops/substitution.js');
+    await measureSubstitution(resolve(directory === 'release' ? 'reports/substitution' : directory));
   } else if (action === 'serve') {
     const archive = process.env.HARVEST_ARCHIVE ?? 'orders.json';
     const server = await startMarket(resolve(directory),{port:Number(process.env.PORT ?? 4173),archive});

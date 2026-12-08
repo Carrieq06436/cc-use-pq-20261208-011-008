@@ -24,3 +24,15 @@ npm start
 - `GET /api/delivery` 列出配送方案。`POST /api/quote` 接收 `destination`、`day`、`lines`。其中 `day` 从合成展会首日起算，`lines` 由 `sku` 与 `quantity` 组成。
 - `POST /api/orders` 接收 `requestId`、`pickup` 和报价返回的 `proof`。报价对应的承诺变化时返回 409 及当前报价。相同确认请求可重试。
 - `GET /api/order/<requestId>` 找回承诺，`GET /api/packing/<requestId>` 下载按温层分组的供货清单。
+
+## 缺货行替代办理
+
+采购员可把鲜食玉米与常温杂粮放在同一张报价单。当鲜食批次被另一位买手先订走、某行变为缺货时，买手可从该缺货行发起替代：
+
+- 替代候选只来自 `market/relations.js` 中**显式登记的商品关系**（如 `corn → white-corn` 同品类鲜食玉米、`corn → buckwheat` 跨温层常温杂粮），不会按分类或相似度自动拼凑备选；正常 `/api/quote` 与 `/api/catalog` 不携带备选目录。
+- `POST /api/alternatives` 只在买手打开缺货行替代面板时按需调用，入参为整张当前 `pickup` 与发起行 `lineSku`；返回原行当前缺口证据、原选择整单应计金额，以及每个登记候选按**原配送地、原到货日和候选自身售卖期**评估的批次、金额与替换后整单真实报价（含可能不同的价格与温层运费）。浏览器端 `web/alternatives.js` 也是点击后才动态加载的独立 Rollup 分包。
+- 是否替代完全由买手决定：面板并列展示原货、候选与整单金额/运费变化，可选择候选、拒绝并返回原报价；采购单与原始选择记录始终保留，不自动改选其他品种。
+- 接受命令在 `/api/orders` 上附带 `substitution`（原行、候选、关系编号、数量与完整 `originPickup`）。服务端校验“只更换发起行、其余原行不变、沿用原到货日”，并在确认时复核关系与库存指纹。接受前库存再次变化时返回 409 及最新报价；前端保留买手已明确选择的候选并指出需重核的批次，买手重新核对同一候选后才能再次接受，系统不会自动选择另一个品种。
+- 已确认回执与 `GET /api/packing/<requestId>` 供货清单均包含“买手同意的替代”区块和逐批次替代标注，说明哪一项是买手同意的替代、由什么换为什么、依据哪条关系。
+
+`npm run acceptance:sub` 用固定 Chromium 跑两组真实对照：候选仍可订时直接接受并核对整单金额与 `order-2.csv`；候选在接受前被另一 Chromium 买手订走时验证 409 重核、选择保留、重新核对同一候选（改由后续批次承诺）后完成 `order-3`。报告写入 `reports/substitution/substitution-report.json`，含候选请求耗时、各次确认等待时间、网络字节与单据校对。可用 `HARVEST_CHROMIUM` 指向 Chromium 可执行文件。

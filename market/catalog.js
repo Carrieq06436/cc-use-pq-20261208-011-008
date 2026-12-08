@@ -24,6 +24,9 @@ export const startingLots = [
   {id:'millet-new',sku:'millet',expiry:17,quantity:5,ready:0},
   {id:'buckwheat-new',sku:'buckwheat',expiry:16,quantity:10,ready:0},
   {id:'white-new',sku:'white-corn',expiry:10,quantity:9,ready:2},
+  // 白糯玉米的两个可尽早发批次：替代办理与并发争抢围绕它们展开。
+  {id:'white-early',sku:'white-corn',expiry:6,quantity:6,ready:0},
+  {id:'white-late',sku:'white-corn',expiry:12,quantity:8,ready:0},
 ];
 
 function normalizeQuery(raw) {

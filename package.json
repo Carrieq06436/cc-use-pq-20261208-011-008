@@ -8,7 +8,8 @@
     "test": "node --test tests/*.test.js",
     "build": "node entry.js build",
     "start": "node entry.js serve",
-    "acceptance": "node entry.js measure"
+    "acceptance": "node entry.js measure",
+    "acceptance:sub": "node entry.js substitute"
   },
   "dependencies": {"playwright-core":"1.56.0","rollup":"3.29.5"}
 }

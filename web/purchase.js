@@ -15,13 +15,21 @@ function shipment(item) {
   ];
 }
 
-function displayQuote(quote) {
+function displayQuote(quote,onSubstitute) {
   const container = element('div','',{id:'quote-result','data-feasible':quote.ready});
   const rows = quote.lines.map(row => {
     let detail;
     if (row.issue) {
       const amount = row.available !== undefined ? ' · 可用 '+row.available+' '+row.unit : '';
-      detail = issues[row.issue]+amount;
+      const wrap = element('span');
+      wrap.append(document.createTextNode(issues[row.issue]+amount));
+      if (row.issue === 'UNAVAILABLE' && typeof onSubstitute === 'function') {
+        wrap.append(action('办理替代',() => onSubstitute(row.sku),{
+          'data-substitute':row.sku,
+          'aria-label':'为缺货行 '+row.name+' 办理替代',
+        }));
+      }
+      detail = wrap;
     } else {
       detail = row.lots.map(lot => lot.id+' × '+lot.quantity+'（'+businessDay(lot.expiry)+'到期）').join('，');
     }
@@ -38,10 +46,32 @@ function displayReceipt(receipt) {
   const section = element('section','',{id:'receipt','data-number':receipt.number});
   section.append(element('h3','已确认 · '+receipt.number),
     element('p',receipt.destination+' · '+businessDay(receipt.day)),
-    element('p','确认编号 '+receipt.requestId,{id:'receipt-key'}),
-    table(['展品','数量','确认批次'],receipt.lines.map(row => [
-      row.name,row.quantity+' '+row.unit,row.lots.map(lot => lot.id+' × '+lot.quantity).join('，'),
-    ])),
+    element('p','确认编号 '+receipt.requestId,{id:'receipt-key'}));
+  if (receipt.substitution) {
+    const substitution = receipt.substitution;
+    const banner = element('section','',{
+      id:'substitution-receipt','data-relation':substitution.relationId,class:'sub-receipt-banner',
+      'aria-label':'买手同意的替代',
+    });
+    banner.append(element('h4','买手同意的替代'));
+    banner.append(element('p',
+      '原选 '+substitution.original.name+'（'+substitution.original.sku+'）×'+
+      substitution.original.quantity+' '+substitution.original.unit+'，经买手确认替换为 '+
+      substitution.replacement.name+'（'+substitution.replacement.sku+'）×'+
+      substitution.replacement.quantity+' '+substitution.replacement.unit+'。'));
+    banner.append(element('p','替代关系：'+substitution.relationLabel+'（'+substitution.relationId+'）',
+      {class:'sub-relation-line'}));
+    section.append(banner);
+  }
+  const receiptRows = receipt.lines.map(row => {
+    const nameCell = element('td');
+    nameCell.append(element('strong',row.name));
+    if (receipt.substitution?.replacement.sku === row.sku) {
+      nameCell.append(element('span','买手同意替代',{class:'sub-badge'}));
+    }
+    return [nameCell,row.quantity+' '+row.unit,row.lots.map(lot => lot.id+' × '+lot.quantity).join('，')];
+  });
+  section.append(table(['展品','数量','确认批次'],receiptRows),
     totals(receipt.subtotal,receipt.freight,receipt.total),
     element('a','下载供货确认清单',{
       href:'/api/packing/'+encodeURIComponent(receipt.requestId),id:'packing-download',download:'',
@@ -72,6 +102,47 @@ export function mount(host, cart) {
   let active = null;
   let disposed = false;
   let recoveryId = 0;
+  let subDispose = null;
+  let subBox = null;
+
+  function closeSubstitution() {
+    subDispose?.();
+    subDispose = null;
+    subBox?.remove();
+    subBox = null;
+  }
+
+  async function openSubstitution(quote,lineSku) {
+    closeSubstitution();
+    const box = element('section','',{id:'substitution','aria-label':'缺货行替代办理'});
+    result.after(box);
+    subBox = box;
+    box.replaceChildren(element('p','正在加载替代办理',{role:'status'}));
+    try {
+      // 替代模块与候选数据都在买手查看缺货行时才按需加载。
+      const feature = await import('./alternatives.js');
+      if (disposed || subBox !== box) return;
+      const destinationLabel = destination.selectedOptions[0]?.textContent ?? destination.value;
+      subDispose = feature.mount(box,{
+        pickup:currentInput(),
+        lineSku,
+        destinationLabel,
+        onCancel:() => closeSubstitution(),
+        onAccepted:receipt => {
+          closeSubstitution();
+          active = null;
+          restore.value = receipt.requestId;
+          try { sessionStorage.setItem(recoveryKey,receipt.requestId); } catch { /* 单号仍可见 */ }
+          result.replaceChildren(displayReceipt(receipt));
+          status.textContent = '已取得库存承诺；买手同意的替代已在单据与清单中标明';
+          controls();
+        },
+      });
+      box.dataset.view = 'substitution';
+    } catch (error) {
+      if (subBox === box) box.replaceChildren(element('p',error.message,{role:'alert'}));
+    }
+  }
 
   function controls() {
     if (disposed) return;
@@ -125,7 +196,7 @@ export function mount(host, cart) {
     try {
       const version = await request('/api/quote',{data:currentInput(),signal:controller.signal});
       if (disposed || token !== dirty) return;
-      result.replaceChildren(displayQuote(version));
+      result.replaceChildren(displayQuote(version,(sku) => void openSubstitution(version,sku)));
       if (version.ready) {
         active = {requestId:'req-'+crypto.randomUUID(),pickup:version.pickup,proof:version.proof};
       }
@@ -165,7 +236,7 @@ export function mount(host, cart) {
       status.textContent = error.message;
       if (error.code === 'QUOTE_CHANGED') {
         active = null;
-        result.replaceChildren(displayQuote(error.detail));
+        result.replaceChildren(displayQuote(error.detail,(sku) => void openSubstitution(error.detail,sku)));
         status.textContent = '报价已变化，请核算后再次确认';
       }
     } finally {
@@ -213,6 +284,7 @@ export function mount(host, cart) {
   });
   return () => {
     disposed = true;
+    closeSubstitution();
     controller.abort();
     unsubscribe();
   };

@@ -3,6 +3,8 @@ import {randomUUID} from 'node:crypto';
 import {dirname, resolve} from 'node:path';
 import {cleanPurchase,demand} from './contract.js';
 import {fingerprint,pricePickup} from './allocation.js';
+import {buildAlternatives} from './alternatives.js';
+import {getRelation} from './relations.js';
 
 async function saveAtomic(filename, value) {
   const temporary = filename+'.'+randomUUID();
@@ -38,7 +40,7 @@ function replay(catalog, records) {
     const quote = pricePickup(catalog,inventory,request.pickup);
     demand(record.receipt.number === 'order-'+(++counter) && !orders.has(request.requestId) &&
       quote.proof === request.proof && quote.ready &&
-      fingerprint(receiptFor(record.receipt.number,request,quote)) === fingerprint(record.receipt),
+      fingerprint(receiptFor(record.receipt.number,request,quote,catalog)) === fingerprint(record.receipt),
       500,'ARCHIVE_INTEGRITY','承诺存档不能按相同业务规则重放');
     for (const row of quote.lines) units(row,inventory,catalog);
     orders.set(request.requestId,record);
@@ -46,11 +48,37 @@ function replay(catalog, records) {
   return {inventory,orders};
 }
 
-function receiptFor(number, request, quote) {
+function substitutionSnapshot(catalog, request) {
+  const decision = request.substitution;
+  if (!decision) return null;
+  const relation = getRelation(decision.relationId);
+  demand(relation && relation.from === decision.lineSku && relation.to === decision.candidateSku,
+    400,'SUBSTITUTION_RELATION','替代关系未登记或与买手选择的商品不一致');
+  const original = catalog.get(decision.lineSku);
+  const replacement = catalog.get(decision.candidateSku);
+  return {
+    relationId:relation.id,
+    relationLabel:relation.label,
+    relationKind:relation.kind,
+    relationNote:relation.note,
+    original:{
+      sku:original.sku,name:original.name,unit:original.unit,band:original.band,
+      price:original.price,quantity:decision.quantity,
+    },
+    replacement:{
+      sku:replacement.sku,name:replacement.name,unit:replacement.unit,band:replacement.band,
+      price:replacement.price,quantity:decision.quantity,
+    },
+    originPickup:decision.originPickup,
+  };
+}
+
+function receiptFor(number, request, quote, catalog) {
   return {
     number, requestId:request.requestId, destination:quote.destination, day:request.pickup.day,
     proof:quote.proof, lines:quote.lines.map(({available,...row}) => row),
     freight:quote.freight, consignments:quote.consignments, subtotal:quote.subtotal, total:quote.total,
+    substitution:substitutionSnapshot(catalog,request),
   };
 }
 
@@ -93,7 +121,7 @@ export async function openLedger(catalog,{file, persist} = {}) {
       demand(quote.ready && request.proof === quote.proof,
         409,'QUOTE_CHANGED','库存或批次已经变化，请检查新的报价',quote);
       const number = 'order-'+(entries.length+1);
-      const receipt = receiptFor(number,request,quote);
+      const receipt = receiptFor(number,request,quote,catalog);
       const record = {request,receipt};
       const next = [...entries,record];
       const nextInventory = new Map(inventory);
@@ -118,6 +146,9 @@ export async function openLedger(catalog,{file, persist} = {}) {
     confirm,lookup,
     price(input) {
       return pricePickup(catalog,inventory,input);
+    },
+    alternatives(input) {
+      return buildAlternatives(catalog,inventory,input);
     },
     inspect(sku) {
       const {name,unit,description,life,min,sku:key,band} = catalog.get(sku);

@@ -120,6 +120,8 @@ export async function startMarket(directory,{port=0, extra=0, archive, persist} 
       if (request.method === 'GET') await get(request,response,url);
       else if (request.method === 'POST' && url.pathname === '/api/quote') {
         json(response,200,ledger.price(await body(request)));
+      } else if (request.method === 'POST' && url.pathname === '/api/alternatives') {
+        json(response,200,ledger.alternatives(await body(request)));
       } else if (request.method === 'POST' && url.pathname === '/api/orders') {
         const receipt = await ledger.confirm(await body(request));
         json(response,receipt.repeated ? 200 : 201,receipt);

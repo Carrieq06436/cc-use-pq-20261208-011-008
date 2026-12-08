@@ -1,0 +1,569 @@
+{
+  "generatedAt": "2026-12-08T17:22:17.307Z",
+  "browser": "141.0.7390.37",
+  "release": "afcb8412872f17d2a230d1fbb0f22d5a5c247449e8c66b07804cd43fecb99a09",
+  "mode": "split",
+  "requirement": "真实 Chromium 对照：候选仍可订 vs 接受前被别人订走；记录候选请求与确认等待",
+  "scenarios": [
+    {
+      "kind": "available",
+      "ok": true,
+      "browserRelease": "afcb8412872f17d2a230d1fbb0f22d5a5c247449e8c66b07804cd43fecb99a09",
+      "originalTotals": [
+        "¥234.00",
+        "¥41.00",
+        "¥275.00"
+      ],
+      "receiptNumber": "order-2",
+      "requestId": "req-258e8990-cfc6-476a-9c33-184976a3b6d1",
+      "receiptTotals": [
+        "¥258.00",
+        "¥41.00",
+        "¥299.00"
+      ],
+      "substitution": {
+        "relationId": "rel-corn-white",
+        "relationLabel": "同品类鲜食玉米",
+        "relationKind": "same-fresh",
+        "relationNote": "同为冷藏鲜食玉米，按原到货日重新核验可发货批次与到货后售卖期；候选单价与起订量可能不同，冷藏运费按盒数合并计算。",
+        "original": {
+          "sku": "corn",
+          "name": "真空甜糯玉米",
+          "unit": "盒",
+          "band": "chilled",
+          "price": 2600,
+          "quantity": 6
+        },
+        "replacement": {
+          "sku": "white-corn",
+          "name": "鲜食白糯玉米",
+          "unit": "盒",
+          "band": "chilled",
+          "price": 3000,
+          "quantity": 6
+        },
+        "originPickup": {
+          "destination": "hangzhou",
+          "day": 2,
+          "lines": [
+            {
+              "sku": "corn",
+              "quantity": 6
+            },
+            {
+              "sku": "oat",
+              "quantity": 4
+            }
+          ]
+        }
+      },
+      "allocatedBatch": "white-early",
+      "lazyAlternativesChunk": {
+        "name": "alternatives-9e949196.js",
+        "startMs": 574.5,
+        "durationMs": 33.2,
+        "networkBytes": 3602,
+        "encodedBytes": 3302
+      },
+      "race": {
+        "kind": "available",
+        "rivalCorn": {
+          "number": "order-1",
+          "batch": "corn-late"
+        },
+        "rejectRoundTrip": true,
+        "finalOrder": "order-2"
+      },
+      "csvChecks": {
+        "filename": "order-2.csv",
+        "hasSubstitutionSection": true,
+        "hasRelationId": true,
+        "hasOriginalName": true,
+        "hasReplacementName": true,
+        "hasAgreedAnnotation": true,
+        "containsExpectedBatch": true,
+        "containsWhiteEarly": true,
+        "containsWhiteLate": false,
+        "containsCornEarly": false
+      },
+      "timings": {
+        "altRequests": [
+          {
+            "seq": 1,
+            "markMs": 35.3
+          }
+        ],
+        "choiceToFirstAcceptMs": 131.1,
+        "acceptAttempts": [
+          {
+            "attempt": 1,
+            "outcome": "confirmed",
+            "waitMs": "32.5"
+          }
+        ],
+        "apiNetwork": [
+          {
+            "path": "/api/catalog",
+            "durationMs": 26.7,
+            "networkBytes": 969,
+            "encodedBytes": 669
+          },
+          {
+            "path": "/api/delivery",
+            "durationMs": 26.8,
+            "networkBytes": 577,
+            "encodedBytes": 277
+          },
+          {
+            "path": "/api/quote",
+            "durationMs": 26.3,
+            "networkBytes": 1170,
+            "encodedBytes": 870
+          },
+          {
+            "path": "/api/quote",
+            "durationMs": 33.2,
+            "networkBytes": 1048,
+            "encodedBytes": 748
+          },
+          {
+            "path": "/api/alternatives",
+            "durationMs": 36.1,
+            "networkBytes": 4440,
+            "encodedBytes": 4140
+          },
+          {
+            "path": "/api/alternatives",
+            "durationMs": 34.5,
+            "networkBytes": 4440,
+            "encodedBytes": 4140
+          },
+          {
+            "path": "/api/orders",
+            "durationMs": 31.8,
+            "networkBytes": 1771,
+            "encodedBytes": 1471
+          }
+        ],
+        "scriptAssets": [
+          {
+            "name": "storefront-30b6e8ef.js",
+            "startMs": 26.1,
+            "durationMs": 33.6,
+            "networkBytes": 2818,
+            "encodedBytes": 2518
+          },
+          {
+            "name": "purchase-4252970b.js",
+            "startMs": 208.7,
+            "durationMs": 31,
+            "networkBytes": 3582,
+            "encodedBytes": 3282
+          },
+          {
+            "name": "alternatives-9e949196.js",
+            "startMs": 574.5,
+            "durationMs": 33.2,
+            "networkBytes": 3602,
+            "encodedBytes": 3302
+          }
+        ]
+      },
+      "screenshots": [
+        "/workspace/reports/substitution/shots/substitution-available-comparison.png",
+        "/workspace/reports/substitution/shots/substitution-available-receipt.png"
+      ],
+      "marks": {
+        "list-ready": 99.59999999776483,
+        "purchase-start": 208.5,
+        "purchase-ready": 247,
+        "quote-submit": 470.5999999977648,
+        "quote-result": 504.8999999985099,
+        "sub-alt-1-start": 736.6999999992549,
+        "sub-alt-1-ready": 772,
+        "sub-choice": 843.0999999977648,
+        "sub-accept-1-start": 974.1999999992549,
+        "sub-confirm-1-result": 1006.6999999992549
+      },
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/catalog",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/delivery",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/quote",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/catalog",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/quote",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/orders",
+          "status": 201,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/quote",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/alternatives",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/alternatives",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/orders",
+          "status": 201,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/order/req-258e8990-cfc6-476a-9c33-184976a3b6d1",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/packing/req-258e8990-cfc6-476a-9c33-184976a3b6d1",
+          "status": 200,
+          "bytes": 0
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "kind": "stolen",
+      "ok": true,
+      "browserRelease": "afcb8412872f17d2a230d1fbb0f22d5a5c247449e8c66b07804cd43fecb99a09",
+      "originalTotals": [
+        "¥234.00",
+        "¥41.00",
+        "¥275.00"
+      ],
+      "receiptNumber": "order-3",
+      "requestId": "req-f236ceb3-d5ef-4a67-9a2e-fedad0440cec",
+      "receiptTotals": [
+        "¥258.00",
+        "¥41.00",
+        "¥299.00"
+      ],
+      "substitution": {
+        "relationId": "rel-corn-white",
+        "relationLabel": "同品类鲜食玉米",
+        "relationKind": "same-fresh",
+        "relationNote": "同为冷藏鲜食玉米，按原到货日重新核验可发货批次与到货后售卖期；候选单价与起订量可能不同，冷藏运费按盒数合并计算。",
+        "original": {
+          "sku": "corn",
+          "name": "真空甜糯玉米",
+          "unit": "盒",
+          "band": "chilled",
+          "price": 2600,
+          "quantity": 6
+        },
+        "replacement": {
+          "sku": "white-corn",
+          "name": "鲜食白糯玉米",
+          "unit": "盒",
+          "band": "chilled",
+          "price": 3000,
+          "quantity": 6
+        },
+        "originPickup": {
+          "destination": "hangzhou",
+          "day": 2,
+          "lines": [
+            {
+              "sku": "corn",
+              "quantity": 6
+            },
+            {
+              "sku": "oat",
+              "quantity": 4
+            }
+          ]
+        }
+      },
+      "allocatedBatch": "white-late",
+      "lazyAlternativesChunk": {
+        "name": "alternatives-9e949196.js",
+        "startMs": 628.6,
+        "durationMs": 35.1,
+        "networkBytes": 3602,
+        "encodedBytes": 3302
+      },
+      "race": {
+        "kind": "stolen",
+        "rivalCorn": {
+          "number": "order-1",
+          "batch": "corn-late"
+        },
+        "rivalCandidate": {
+          "number": "order-2",
+          "batch": "white-early"
+        },
+        "firstAcceptStatus": 409,
+        "finalOrder": "order-3"
+      },
+      "csvChecks": {
+        "filename": "order-3.csv",
+        "hasSubstitutionSection": true,
+        "hasRelationId": true,
+        "hasOriginalName": true,
+        "hasReplacementName": true,
+        "hasAgreedAnnotation": true,
+        "containsExpectedBatch": true,
+        "containsWhiteEarly": false,
+        "containsWhiteLate": true,
+        "containsCornEarly": false
+      },
+      "timings": {
+        "altRequests": [
+          {
+            "seq": 1,
+            "markMs": 30.4
+          },
+          {
+            "seq": 2,
+            "markMs": 34
+          }
+        ],
+        "choiceToFirstAcceptMs": 176.4,
+        "acceptAttempts": [
+          {
+            "attempt": 1,
+            "outcome": "changed",
+            "waitMs": "28.6"
+          },
+          {
+            "attempt": 2,
+            "outcome": "confirmed",
+            "waitMs": "36.4"
+          }
+        ],
+        "apiNetwork": [
+          {
+            "path": "/api/catalog",
+            "durationMs": 23,
+            "networkBytes": 969,
+            "encodedBytes": 669
+          },
+          {
+            "path": "/api/delivery",
+            "durationMs": 23.1,
+            "networkBytes": 577,
+            "encodedBytes": 277
+          },
+          {
+            "path": "/api/quote",
+            "durationMs": 24.6,
+            "networkBytes": 1170,
+            "encodedBytes": 870
+          },
+          {
+            "path": "/api/quote",
+            "durationMs": 30.8,
+            "networkBytes": 1048,
+            "encodedBytes": 748
+          },
+          {
+            "path": "/api/alternatives",
+            "durationMs": 29.7,
+            "networkBytes": 4440,
+            "encodedBytes": 4140
+          },
+          {
+            "path": "/api/orders",
+            "durationMs": 28.1,
+            "networkBytes": 1282,
+            "encodedBytes": 982
+          },
+          {
+            "path": "/api/alternatives",
+            "durationMs": 33.4,
+            "networkBytes": 4438,
+            "encodedBytes": 4138
+          },
+          {
+            "path": "/api/orders",
+            "durationMs": 35.5,
+            "networkBytes": 1771,
+            "encodedBytes": 1471
+          }
+        ],
+        "scriptAssets": [
+          {
+            "name": "storefront-30b6e8ef.js",
+            "startMs": 28.4,
+            "durationMs": 33.1,
+            "networkBytes": 2818,
+            "encodedBytes": 2518
+          },
+          {
+            "name": "purchase-4252970b.js",
+            "startMs": 210.5,
+            "durationMs": 33.1,
+            "networkBytes": 3582,
+            "encodedBytes": 3282
+          },
+          {
+            "name": "alternatives-9e949196.js",
+            "startMs": 628.6,
+            "durationMs": 35.1,
+            "networkBytes": 3602,
+            "encodedBytes": 3302
+          }
+        ]
+      },
+      "screenshots": [
+        "/workspace/reports/substitution/shots/substitution-stolen-comparison.png",
+        "/workspace/reports/substitution/shots/substitution-stolen-recheck.png",
+        "/workspace/reports/substitution/shots/substitution-stolen-receipt.png"
+      ],
+      "marks": {
+        "list-ready": 96.39999999850988,
+        "purchase-start": 210.39999999850988,
+        "purchase-ready": 251.19999999925494,
+        "quote-submit": 523.5,
+        "quote-result": 555.0999999977648,
+        "sub-alt-1-start": 664.8999999985099,
+        "sub-alt-1-ready": 695.2999999970198,
+        "sub-choice": 746.0999999977648,
+        "sub-accept-1-start": 922.5,
+        "sub-confirm-1-error": 951.0999999977648,
+        "sub-alt-2-start": 1122.199999999255,
+        "sub-alt-2-ready": 1156.199999999255,
+        "sub-accept-2-start": 1239.7999999970198,
+        "sub-confirm-2-result": 1276.199999999255
+      },
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/catalog",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/delivery",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/quote",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/catalog",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/quote",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/orders",
+          "status": 201,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/quote",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/alternatives",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/catalog",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/quote",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/orders",
+          "status": 201,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/orders",
+          "status": 409,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/alternatives",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "POST",
+          "path": "/api/orders",
+          "status": 201,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/order/req-f236ceb3-d5ef-4a67-9a2e-fedad0440cec",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/api/packing/req-f236ceb3-d5ef-4a67-9a2e-fedad0440cec",
+          "status": 200,
+          "bytes": 0
+        }
+      ],
+      "pageErrors": []
+    }
+  ]
+}
